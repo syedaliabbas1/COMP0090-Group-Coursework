@@ -69,3 +69,24 @@ def apply_transform(images: Tensor, spec: TransformSpec) -> Tensor:
 
     shifted[..., target_rows, target_columns] = images[..., source_rows, source_columns]
     return shifted
+
+def sample_augmentation(condition: str, generator: torch.Generator) -> TransformSpec:
+    """Choose transform settings for one training image."""
+    if condition == "baseline":
+        return TransformSpec()
+
+    if condition == "shift_aug":
+        dx, dy = torch.randint(-2, 3, (2,), generator=generator).tolist()
+        return TransformSpec(dx=dx, dy=dy)
+
+    if condition == "rot_aug":
+        draw = torch.rand(1, generator=generator).item()
+        angle_deg = -15.0 + 30.0 * draw
+        return TransformSpec(angle_deg=angle_deg)
+
+    if condition == "scale_aug":
+        draw = torch.rand(1, generator=generator).item()
+        scale = 0.90 + 0.20 * draw
+        return TransformSpec(scale=scale)
+
+    raise ValueError(f"Unknown augmentation condition: {condition!r}")

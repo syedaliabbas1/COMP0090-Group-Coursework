@@ -4,7 +4,7 @@ import unittest
 
 import torch
 
-from transforms import TransformSpec, apply_transform
+from transforms import TransformSpec, apply_transform, sample_augmentation
 
 
 class TranslationTests(unittest.TestCase):
@@ -173,3 +173,51 @@ class AffineTransformTests(unittest.TestCase):
             with self.subTest(settings=settings):
                 with self.assertRaises(ValueError):
                     TransformSpec(**settings)
+
+class SampleAugmentationTests(unittest.TestCase):
+    def setUp(self):
+        self.generator = torch.Generator().manual_seed(7)
+
+    def test_baseline_returns_identity(self):
+        for _ in range(5):
+            spec = sample_augmentation("baseline", self.generator)
+            self.assertEqual(spec, TransformSpec())
+
+    def test_shift_augmentation_draws_whole_pixel_shifts(self):
+        for _ in range(20):
+            spec = sample_augmentation("shift_aug", self.generator)
+            self.assertIsInstance(spec.dx, int)
+            self.assertIsInstance(spec.dy, int)
+            self.assertIn(spec.dx, range(-2, 3))
+            self.assertIn(spec.dy, range(-2, 3))
+            self.assertEqual(spec.angle_deg, 0.0)
+            self.assertEqual(spec.scale, 1.0)
+
+    def test_rotation_augmentation_only_changes_angle(self):
+        for _ in range(20):
+            spec = sample_augmentation("rot_aug", self.generator)
+            self.assertTrue(-15.0 <= spec.angle_deg <= 15.0)
+            self.assertEqual(spec.scale, 1.0)
+            self.assertEqual((spec.dx, spec.dy), (0, 0))
+
+    def test_scale_augmentation_only_changes_scale(self):
+        for _ in range(20):
+            spec = sample_augmentation("scale_aug", self.generator)
+            self.assertTrue(0.90 <= spec.scale <= 1.10)
+            self.assertEqual(spec.angle_deg, 0.0)
+            self.assertEqual((spec.dx, spec.dy), (0, 0))
+
+    def test_same_seed_repeats_the_sequence(self):
+        for condition in ("shift_aug", "rot_aug", "scale_aug"):
+            with self.subTest(condition=condition):
+                first = torch.Generator().manual_seed(7)
+                second = torch.Generator().manual_seed(7)
+                first_specs = [sample_augmentation(condition, first) for _ in range(20)]
+                second_specs = [sample_augmentation(condition, second) for _ in range(20)]
+
+                self.assertEqual(first_specs, second_specs)
+                self.assertGreater(len(set(first_specs)), 1)
+
+    def test_unknown_condition_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            sample_augmentation("unknown", self.generator)
