@@ -1,7 +1,7 @@
 """Check accuracy, drop, and agreement scoring for paired predictions."""
 
 # How to run these tests (from the coursework folder):
-#   .\.venv\Scripts\python.exe -m unittest test_evaluate -v
+#   .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_evaluate.py" -v
 # Each method whose name starts with "test_" is run automatically and reports ok / FAIL / ERROR.
 
 import unittest    # Python's built-in testing framework
@@ -14,7 +14,6 @@ from torch.utils.data import DataLoader, TensorDataset
 from evaluate import Predictions, predict, score_pair   # the code being tested
 from model import DigitCNN
 
-
 def _predictions(ids, targets, labels) -> Predictions:
     """Helper: build a Predictions record from plain Python lists, to keep the tests short."""
     return Predictions(
@@ -22,7 +21,6 @@ def _predictions(ids, targets, labels) -> Predictions:
         targets=torch.tensor(targets, dtype=torch.long),
         labels=torch.tensor(labels, dtype=torch.long),
     )
-
 
 # Tests for score_pair(): are the metrics calculated correctly,
 # and does it refuse to compare records that don't match?
@@ -36,10 +34,10 @@ class ScorePairTests(unittest.TestCase):
 
         result = score_pair(clean, transformed)
 
-        # Working it out by hand, image by image:
-        #   image 0: target 2, clean 2 (right), transformed 1 (wrong), predictions differ
-        #   image 1: target 1, clean 1 (right), transformed 1 (right), predictions same
-        #   image 2: target 0, clean 1 (wrong), transformed 0 (right), predictions differ
+        """Working it out by hand, image by image:
+            image 0: target 2, clean 2 (right), transformed 1 (wrong), predictions differ
+            image 1: target 1, clean 1 (right), transformed 1 (right), predictions same
+            image 2: target 0, clean 1 (wrong), transformed 0 (right), predictions differ"""
         self.assertEqual(result["n"], 3)
         # clean: 2 out of 3 right = 66.67%
         self.assertAlmostEqual(result["clean_accuracy_pct"], 200.0 / 3.0)
@@ -57,8 +55,8 @@ class ScorePairTests(unittest.TestCase):
         empty = _predictions([], [], [])
         result = score_pair(empty, empty)
         self.assertEqual(result["n"], 0)
-        # Trick: NaN is the only value that is not equal to itself, so `v != v` is True only
-        # for NaN. This checks that every float in the result is NaN.
+        # NaN is the only value that is not equal to itself, so `v != v` is True only for NaN.
+        # This checks that every float in the result is NaN.
         self.assertTrue(all(v != v for v in result.values() if isinstance(v, float)))  # NaNs
 
     """The next three tests check the safety checks: each one passes in a mismatched
