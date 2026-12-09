@@ -1,17 +1,13 @@
 """Train one condition and seed, selecting the checkpoint on validation data."""
-
-# --- Standard library imports ---
 import os                              
 from dataclasses import dataclass      
 from pathlib import Path               
 from typing import Any                 
 
-# --- PyTorch imports ---
 import torch
 from torch import nn                       
 from torch.utils.data import DataLoader    
 
-# --- Our own modules ---
 from data import SPLIT_SEED    
 from model import DigitCNN     
 
