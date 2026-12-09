@@ -1,0 +1,1 @@
+"""Check accuracy, drop, and agreement scoring for paired predictions."""
