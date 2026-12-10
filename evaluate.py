@@ -65,6 +65,12 @@ def score_pair(clean: Predictions, transformed: Predictions) -> dict:
     # Number of images being compared.
     n = clean.ids.shape[0]
 
+    # Check 1: same number of predictions.
+    if transformed.ids.shape[0] != n:
+        raise ValueError(
+            f"clean has {n} predictions but transformed has "
+            f"{transformed.ids.shape[0]}; cannot pair them."
+        )
     # No images: return NaN ("not a number") for every metric instead of dividing by zero.
     if n == 0:
         return {
@@ -79,12 +85,6 @@ def score_pair(clean: Predictions, transformed: Predictions) -> dict:
         Otherwise we'd be comparing image 5's clean prediction with image 9's
         transformed prediction, and the agreement number would be meaningless."""
 
-    # Check 1: same number of predictions.
-    if transformed.ids.shape[0] != n:
-        raise ValueError(
-            f"clean has {n} predictions but transformed has "
-            f"{transformed.ids.shape[0]}; cannot pair them."
-        )
     # Check 2: same images, in the same order (this is why we kept the MNIST index).
     if not torch.equal(clean.ids, transformed.ids):
         raise ValueError(
