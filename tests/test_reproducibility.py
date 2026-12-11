@@ -122,3 +122,106 @@ class DigitCNNTests(unittest.TestCase):
 
         self.assertEqual(logits.shape, (2, 10))
         self.assertTrue(torch.isfinite(logits).all().item())
+
+
+"""Checkpoint Tests: make sure the same seed and condition give the same checkpoint, and that
+    the checkpoint is tied to its run and cannot be loaded with a different seed or condition."""
+class CheckpointReplayTests(unittest.TestCase):
+
+    def _smoke_loaders(self, *, condition: str, seed: int):
+        # Swap the real MNIST for FakeMNIST while loading,
+        # so these tests run in seconds and don't need the downloaded dataset.
+        with patch("data.MNIST", side_effect=FakeMNIST, create=True):
+            # smoke=True: tiny subset (512 train / 128 validation / 128 evaluation images).
+            splits = data.load_splits(Path("data"), smoke=True)
+        return data.make_loaders(splits, condition=condition, seed=seed, batch_size=64)
+
+    def test_same_seed_gives_identical_validation_selection_and_predictions(self):
+        """Imported inside the test, so a problem in train.py/evaluate.py only breaks
+            these tests, not every test in this file."""
+        from evaluate import predict
+        from train import load_checkpoint, train_one
+
+        # TemporaryDirectory makes a throwaway folder that is deleted automatically
+        # at the end of the `with` block, so the test doesn't leave checkpoint files behind.
+        with TemporaryDirectory() as directory:
+            first_path = Path(directory) / "first.pt"
+            second_path = Path(directory) / "second.pt"
+
+            # --- Train the same run twice: same condition, same seed (33), same settings ---
+            # Fresh loaders each time, so the second run starts from the same random state
+            # as the first, instead of carrying on from where the first left off.
+            first_loaders = self._smoke_loaders(condition="baseline", seed=33)
+            first_result = train_one(
+                first_loaders.train,
+                first_loaders.validation,
+                condition="baseline",
+                seed=33,
+                epochs=1,
+                learning_rate=0.001,
+                checkpoint_path=first_path,
+            )
+
+            second_loaders = self._smoke_loaders(condition="baseline", seed=33)
+            second_result = train_one(
+                second_loaders.train,
+                second_loaders.validation,
+                condition="baseline",
+                seed=33,
+                epochs=1,
+                learning_rate=0.001,
+                checkpoint_path=second_path,   # saved to a different file, so we can compare the two
+            )
+
+            # --- Check 1: both runs picked the same checkpoint with the same validation score ---
+            self.assertEqual(first_result.best_epoch, second_result.best_epoch)
+            self.assertAlmostEqual(
+                first_result.best_validation_accuracy_pct,
+                second_result.best_validation_accuracy_pct,
+            )
+
+            # --- Check 2: the two saved models make exactly the same predictions ---
+            # Reload both from disk, to also test that saving and loading don't change anything.
+            first_model = load_checkpoint(first_path, condition="baseline", seed=33)
+            second_model = load_checkpoint(second_path, condition="baseline", seed=33)
+
+            # Both models predict on the same evaluation images.
+            evaluation_loader = first_loaders.evaluation
+            first_predictions = predict(first_model, evaluation_loader)
+            second_predictions = predict(second_model, evaluation_loader)
+
+            # Same images in the same order, and the same predicted digit for every image.
+            # If this fails, results aren't reproducible, rerunning a seed would give different numbers.
+            torch.testing.assert_close(first_predictions.ids, second_predictions.ids)
+            torch.testing.assert_close(first_predictions.labels, second_predictions.labels)
+
+    def test_checkpoint_rejects_wrong_condition_or_seed(self):
+        from train import load_checkpoint, train_one
+
+        with TemporaryDirectory() as directory:
+            checkpoint_path = Path(directory) / "checkpoint.pt"
+            # Train and save one checkpoint for condition="baseline", seed=44.
+            # We don't need its result, only the saved file.
+            loaders = self._smoke_loaders(condition="baseline", seed=44)
+            train_one(
+                loaders.train,
+                loaders.validation,
+                condition="baseline",
+                seed=44,
+                epochs=1,
+                learning_rate=0.001,
+                checkpoint_path=checkpoint_path,
+            )
+
+            """"Loading it while asking for a different run must fail with a ValueError.
+                This stops us from accidentally evaluating the wrong model (e.g. a mixed-up file name)."""
+            # Right seed, wrong condition:
+            with self.assertRaises(ValueError):
+                load_checkpoint(checkpoint_path, condition="shift_aug", seed=44)
+            # Right condition, wrong seed:
+            with self.assertRaises(ValueError):
+                load_checkpoint(checkpoint_path, condition="baseline", seed=45)
+
+            # The correctly tagged reload still works.
+            load_checkpoint(checkpoint_path, condition="baseline", seed=44)
+            
