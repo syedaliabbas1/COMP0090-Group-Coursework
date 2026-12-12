@@ -1,0 +1,331 @@
+{
+  "split": {
+    "split_seed": 2026,
+    "smoke": false
+  },
+  "epochs": 8,
+  "model": "DigitCNN",
+  "optimizer": {
+    "name": "Adam",
+    "learning_rate": 0.001
+  },
+  "batch_size": 128,
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55
+  ],
+  "conditions": [
+    "baseline",
+    "shift_aug",
+    "rot_aug",
+    "scale_aug"
+  ],
+  "augmentation": {
+    "baseline": "identity",
+    "shift_aug": "dx, dy drawn independently and uniformly from [-2, 2] pixels",
+    "rot_aug": "angle_deg drawn uniformly from [-15, 15], scale fixed at 1.0",
+    "scale_aug": "scale drawn uniformly from [0.90, 1.10], angle fixed at 0"
+  },
+  "environment": {
+    "python": "3.10.11",
+    "torch": "2.8.0+cpu",
+    "torchvision": "0.23.0+cpu",
+    "device": "cpu"
+  },
+  "views": {
+    "baseline": [
+      {
+        "transform": "clean",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": -4,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": -3,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": -2,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": -1,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": 1,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": 2,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": 3,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": 4,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": -45.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": -30.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": -15.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 15.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 30.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 45.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "scale",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 0.8
+      },
+      {
+        "transform": "scale",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 0.9
+      },
+      {
+        "transform": "scale",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.1
+      },
+      {
+        "transform": "scale",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.2
+      }
+    ],
+    "shift_aug": [
+      {
+        "transform": "clean",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": -4,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": -3,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": -2,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": -1,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": 1,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": 2,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": 3,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "shift",
+        "dx": 4,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      }
+    ],
+    "rot_aug": [
+      {
+        "transform": "clean",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": -45.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": -30.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": -15.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 15.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 30.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "rotation",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 45.0,
+        "scale": 1.0
+      }
+    ],
+    "scale_aug": [
+      {
+        "transform": "clean",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0
+      },
+      {
+        "transform": "scale",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 0.8
+      },
+      {
+        "transform": "scale",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 0.9
+      },
+      {
+        "transform": "scale",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.1
+      },
+      {
+        "transform": "scale",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.2
+      }
+    ]
+  },
+  "with_extensions": false,
+  "data_dir": "data",
+  "checkpoint_dir": "checkpoints\\core"
+}
