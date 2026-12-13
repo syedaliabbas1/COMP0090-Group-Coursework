@@ -30,6 +30,7 @@ import torchvision
 import data
 from data import SPLIT_SEED
 from evaluate import Predictions, predict, score_pair
+from experiments import angle_sweep, augment_range, grid_vs_arbitrary
 from train import load_checkpoint, train_one
 from transforms import TransformSpec
 
@@ -59,9 +60,7 @@ _DEFAULT_SETTINGS_PATH = Path("results/core/settings.json")
 
 
 # --------------------------------------------------------------------------
-# Core view generation (Task 5). Extension views (angle sweep, grid vs
-# arbitrary, augmentation range) are added by Task 6, which will populate
-# `_extension_views` below instead of touching the functions in this section.
+# Core and extension view generation.
 # --------------------------------------------------------------------------
 
 
@@ -74,15 +73,15 @@ class EvaluationView:
     is_core: bool = True  # False for Task 6 extension-only views
 
 
-def _view_key(view: EvaluationView) -> tuple[str, int, int, float, float]:
-    """Hashable identity of a view: (transform, dx, dy, angle_deg, scale).
+def _view_key(view: EvaluationView) -> tuple[str, int, int, float, float, str]:
+    """Hashable identity of a view, including its effective interpolation.
 
     Used both to deduplicate views and as the key into the per-checkpoint
     Predictions cache. Diagnostics index into this tuple positionally
     (key[0] = transform, key[1] = dx, key[3] = angle_deg), so keep the order.
-    Interpolation is deliberately not part of the key.
     """
-    return (view.transform, view.spec.dx, view.spec.dy, view.spec.angle_deg, view.spec.scale)
+    spec = view.spec
+    return (view.transform, spec.dx, spec.dy, spec.angle_deg, spec.scale, _interpolation_label(spec))
 
 
 def _interpolation_label(spec: TransformSpec) -> str:
@@ -125,10 +124,13 @@ def _scale_views(*, smoke: bool) -> list[EvaluationView]:
     ]
 
 
-def _extension_views(condition: str, *, smoke: bool) -> list[EvaluationView]:
-    """Task 6 fills this in: angle sweep, grid-vs-arbitrary, augmentation range."""
-    del condition, smoke  # unused for now
-    return []
+def _extension_views(condition: str) -> list[EvaluationView]:
+    """Return the additional views for this training condition."""
+    return [
+        EvaluationView(transform, spec, is_core=False)
+        for extension in (angle_sweep, grid_vs_arbitrary, augment_range)
+        for transform, spec in extension.views().get(condition, [])
+    ]
 
 
 def core_views(condition: str, *, smoke: bool = False) -> list[EvaluationView]:
@@ -154,13 +156,11 @@ def core_views(condition: str, *, smoke: bool = False) -> list[EvaluationView]:
 
 
 def views_for(condition: str, *, smoke: bool, with_extensions: bool) -> list[EvaluationView]:
-    """Core views, plus any requested extension views, deduplicated by (transform,
-    dx, dy, angle_deg, scale), keeping is_core=True when an extension repeats a
-    core view."""
+    """Merge core and extension views, including interpolation in each view's identity."""
     # dicts keep insertion order, so core views come first in a stable order.
     merged: dict[tuple, EvaluationView] = {_view_key(v): v for v in core_views(condition, smoke=smoke)}
     if with_extensions:
-        for view in _extension_views(condition, smoke=smoke):
+        for view in _extension_views(condition):
             key = _view_key(view)
             if key in merged:
                 continue  # keep the existing (is_core=True) entry
@@ -291,9 +291,7 @@ def compute_condition_seed_metrics(
     clean_predictions = predict(model, evaluation_loader)
 
     rows: list[dict] = []
-    # Pre-seed the cache with the clean view (this tuple must equal
-    # _view_key of a default TransformSpec()).
-    cache: dict[tuple, Predictions] = {("clean", 0, 0, 0.0, 1.0): clean_predictions}
+    cache: dict[tuple, Predictions] = {}
 
     for view in views_for(condition, smoke=smoke, with_extensions=with_extensions):
         key = _view_key(view)
@@ -333,7 +331,7 @@ def write_metrics_csv(rows: list[dict], path: Path) -> None:
 
 # --- Diagnostics: large-rotation per-class breakdown and shift clipping -----
 
-# per_class.csv: per-digit accuracy at the largest rotation angle evaluated.
+# per_class.csv: per-digit accuracy at the largest bilinear rotation angle.
 # The confused_as_* columns track the classic 6 <-> 9 rotation confusion and are
 # only filled in on the digit-6 and digit-9 rows (0 elsewhere).
 _PER_CLASS_FIELDNAMES = [
@@ -343,10 +341,8 @@ _PER_CLASS_FIELDNAMES = [
 
 
 def _large_rotation_keys(cache: dict[tuple, Predictions]) -> list[tuple]:
-    """The rotation view(s) with the largest |angle| actually present in this
-    cache -- so the diagnostic adapts to whatever angle set was evaluated
-    (the full ±45° sweep, or a reduced smoke set) instead of a fixed angle."""
-    rotation_keys = [key for key in cache if key[0] == "rotation"]
+    """Select the largest matched rotation magnitude for the per-digit comparison."""
+    rotation_keys = [key for key in cache if key[0] == "rotation" and key[-1] == "bilinear"]
     if not rotation_keys:
         return []
     largest = max(abs(key[3]) for key in rotation_keys)
@@ -452,7 +448,7 @@ def write_shift_boundary_csv(
         # Only baseline and shift_aug have shift views; others are skipped.
         shift_keys = [key for key in cache if key[0] == "shift"]
         for key in shift_keys:
-            _, dx, _dy, _angle, _scale = key
+            dx = key[1]
             transformed = cache[key]
             """ Sanity check: the clipped mask below is aligned to predictions by
                 position, so both passes must have iterated images in the same
@@ -521,7 +517,6 @@ def build_settings(
     """
     # NOTE: the "augmentation" descriptions are documentation only; the actual
     # ranges live in the data/transforms modules. Update both together.
-    # NOTE: "views" lists core views only, even when with_extensions is True.
     return {
         "split": {"split_seed": SPLIT_SEED, "smoke": smoke},
         "epochs": epochs,
@@ -550,8 +545,9 @@ def build_settings(
                     "dy": view.spec.dy,
                     "angle_deg": view.spec.angle_deg,
                     "scale": view.spec.scale,
+                    "interpolation": _interpolation_label(view.spec),
                 }
-                for view in core_views(condition, smoke=smoke)
+                for view in views_for(condition, smoke=smoke, with_extensions=with_extensions)
             ]
             for condition in conditions
         },

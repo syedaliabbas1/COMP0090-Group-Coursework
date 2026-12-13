@@ -3,7 +3,7 @@
 Reads <results_dir>/metrics.csv and per_class.csv and writes, to <results_dir>/figures/:
   - robustness_curves.png/.pdf  accuracy vs shift / rotation / scale,
                                 baseline vs the matching augmented model
-  - per_digit_rotation.png/.pdf per-digit accuracy at the largest rotation,
+  - per_digit_rotation.png/.pdf per-digit accuracy at the largest bilinear rotation,
                                 baseline vs rot_aug
 
 Every point is the mean over seeds; the shaded band is +/- 1 standard deviation.
@@ -111,6 +111,21 @@ def plot_robustness_curves(rows: list[dict], out_dir: Path) -> None:
     """One panel per transform: baseline vs the matching augmented model."""
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.2))
     for ax, panel in zip(axes, PANELS):
+        transform = panel["transform"]
+        column = panel["column"]
+        # Use the augmented model's test settings for the paired comparison.
+        matched_views = {
+            (float(row[column]), row["interpolation"])
+            for row in rows
+            if row["condition"] == panel["condition"] and row["transform"] == transform
+        }
+        panel_rows = [
+            row for row in rows
+            if row["transform"] == "clean"
+            or (row["transform"] == transform
+                and (float(row[column]), row["interpolation"]) in matched_views)
+        ]
+
         # Shade the range the augmented model saw in training, so it's easy to
         # see where the test views go beyond it.
         lo, hi = panel["train_range"]
@@ -124,8 +139,7 @@ def plot_robustness_curves(rows: list[dict], out_dir: Path) -> None:
         ]
         data_xs: list[float] = []  # every tested x value plotted in this panel
         for condition, label, color in series:
-            xs, means, sds = curve(rows, condition, panel["transform"],
-                                   panel["column"], panel["identity"])
+            xs, means, sds = curve(panel_rows, condition, transform, column, panel["identity"])
             if not xs:
                 continue  # condition not present in this results file
             data_xs.extend(xs)
