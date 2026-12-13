@@ -13,6 +13,7 @@ _INTERPOLATION_MODES = {
     "nearest": InterpolationMode.NEAREST,
     "bilinear": InterpolationMode.BILINEAR,
 }
+SHIFT_AUGMENTATION_LIMITS = {"shift_aug": 2, "shift4_aug": 4}
 
 @dataclass(frozen=True)
 class TransformSpec:
@@ -75,8 +76,9 @@ def sample_augmentation(condition: str, generator: torch.Generator) -> Transform
     if condition == "baseline":
         return TransformSpec()
 
-    if condition == "shift_aug":
-        dx, dy = torch.randint(-2, 3, (2,), generator=generator).tolist()
+    if condition in SHIFT_AUGMENTATION_LIMITS:
+        limit = SHIFT_AUGMENTATION_LIMITS[condition]
+        dx, dy = torch.randint(-limit, limit + 1, (2,), generator=generator).tolist()
         return TransformSpec(dx=dx, dy=dy)
 
     if condition == "rot_aug":

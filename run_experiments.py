@@ -32,7 +32,7 @@ from data import SPLIT_SEED
 from evaluate import Predictions, predict, score_pair
 from experiments import angle_sweep, augment_range, grid_vs_arbitrary
 from train import load_checkpoint, train_one
-from transforms import TransformSpec
+from transforms import SHIFT_AUGMENTATION_LIMITS, TransformSpec
 
 
 # Training conditions: "baseline" = no augmentation; the others augment with
@@ -126,6 +126,11 @@ def _scale_views(*, smoke: bool) -> list[EvaluationView]:
 
 def _extension_views(condition: str) -> list[EvaluationView]:
     """Return the additional views for this training condition."""
+    if condition == "shift4_aug":
+        return [
+            EvaluationView("shift", TransformSpec(dx=dx), is_core=False)
+            for dx in (-7, -6, -5, 5, 6, 7)
+        ]
     return [
         EvaluationView(transform, spec, is_core=False)
         for extension in (angle_sweep, grid_vs_arbitrary, augment_range)
@@ -146,7 +151,7 @@ def core_views(condition: str, *, smoke: bool = False) -> list[EvaluationView]:
             *_rotation_views(smoke=smoke),
             *_scale_views(smoke=smoke),
         ]
-    if condition == "shift_aug":
+    if condition in SHIFT_AUGMENTATION_LIMITS:
         return [*clean, *_shift_views(smoke=smoke)]
     if condition == "rot_aug":
         return [*clean, *_rotation_views(smoke=smoke)]
@@ -527,7 +532,11 @@ def build_settings(
         "conditions": list(conditions),
         "augmentation": {
             "baseline": "identity",
-            "shift_aug": "dx, dy drawn independently and uniformly from [-2, 2] pixels",
+            **{
+                condition: f"dx, dy drawn independently and uniformly from [-{limit}, {limit}] pixels"
+                for condition, limit in SHIFT_AUGMENTATION_LIMITS.items()
+                if condition in conditions
+            },
             "rot_aug": "angle_deg drawn uniformly from [-15, 15], scale fixed at 1.0",
             "scale_aug": "scale drawn uniformly from [0.90, 1.10], angle fixed at 0",
         },
