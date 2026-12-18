@@ -1,0 +1,162 @@
+{
+  "split": {
+    "split_seed": 2026,
+    "smoke": false
+  },
+  "epochs": 8,
+  "model": "DigitCNN",
+  "optimizer": {
+    "name": "Adam",
+    "learning_rate": 0.001
+  },
+  "batch_size": 128,
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55
+  ],
+  "conditions": [
+    "shift4_aug"
+  ],
+  "augmentation": {
+    "baseline": "identity",
+    "shift4_aug": "dx, dy drawn independently and uniformly from [-4, 4] pixels",
+    "rot_aug": "angle_deg drawn uniformly from [-15, 15], scale fixed at 1.0",
+    "scale_aug": "scale drawn uniformly from [0.90, 1.10], angle fixed at 0"
+  },
+  "environment": {
+    "python": "3.11.9",
+    "torch": "2.8.0+cpu",
+    "torchvision": "0.23.0+cpu",
+    "device": "cpu"
+  },
+  "views": {
+    "shift4_aug": [
+      {
+        "transform": "clean",
+        "dx": 0,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": -4,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": -3,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": -2,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": -1,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": 1,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": 2,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": 3,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": 4,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": -7,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": -6,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": -5,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": 5,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": 6,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      },
+      {
+        "transform": "shift",
+        "dx": 7,
+        "dy": 0,
+        "angle_deg": 0.0,
+        "scale": 1.0,
+        "interpolation": "none"
+      }
+    ]
+  },
+  "with_extensions": true,
+  "data_dir": "data",
+  "checkpoint_dir": "checkpoints\\shift-range-4"
+}

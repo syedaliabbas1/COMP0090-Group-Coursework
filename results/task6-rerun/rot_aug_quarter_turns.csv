@@ -1,0 +1,16 @@
+condition,seed,transform,dx,dy,angle_deg,scale,interpolation,is_core,n,clean_accuracy_pct,accuracy_pct,drop_pp,agreement_pct
+rot_aug,11,rotation,0,0,90,1.0,none,False,10000,98.74,13.85,84.89,13.85
+rot_aug,11,rotation,0,0,180,1.0,none,False,10000,98.74,37.91,60.83,38.02
+rot_aug,11,rotation,0,0,270,1.0,none,False,10000,98.74,12.48,86.25999999999999,12.5
+rot_aug,22,rotation,0,0,90,1.0,none,False,10000,98.92,14.74,84.18,14.78
+rot_aug,22,rotation,0,0,180,1.0,none,False,10000,98.92,37.76,61.160000000000004,37.81
+rot_aug,22,rotation,0,0,270,1.0,none,False,10000,98.92,13.19,85.73,13.2
+rot_aug,33,rotation,0,0,90,1.0,none,False,10000,98.72,16.87,81.85,16.87
+rot_aug,33,rotation,0,0,180,1.0,none,False,10000,98.72,36.62,62.1,36.53
+rot_aug,33,rotation,0,0,270,1.0,none,False,10000,98.72,13.51,85.21,13.55
+rot_aug,44,rotation,0,0,90,1.0,none,False,10000,98.79,17.35,81.44,17.39
+rot_aug,44,rotation,0,0,180,1.0,none,False,10000,98.79,38.49,60.300000000000004,38.54
+rot_aug,44,rotation,0,0,270,1.0,none,False,10000,98.79,13.43,85.36000000000001,13.48
+rot_aug,55,rotation,0,0,90,1.0,none,False,10000,98.84,14.12,84.72,14.15
+rot_aug,55,rotation,0,0,180,1.0,none,False,10000,98.84,36.84,62.0,36.85
+rot_aug,55,rotation,0,0,270,1.0,none,False,10000,98.84,13.35,85.49000000000001,13.38
