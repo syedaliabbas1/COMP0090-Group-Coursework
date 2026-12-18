@@ -8,5 +8,4 @@ __pycache__/
 
 # Local data and generated artifacts
 /data/
-/checkpoints/
 /outputs/
