@@ -17,7 +17,7 @@ The last command prepares `data/MNIST/raw/` and prints `60000 10000` for the off
 
 On Linux or Apple silicon macOS, create the environment with `python3.11 -m venv .venv` and use `./.venv/bin/python` in the remaining commands. On macOS, omit `--index-url https://download.pytorch.org/whl/cpu`.
 
-For the figures notebook, run `.\.venv\Scripts\python.exe -m pip install -r requirements-analysis.txt` on Windows or use `./.venv/bin/python` on Linux or macOS. Select the virtual environment as the notebook kernel in VS Code.
+For the figures notebook and `plot_results.py`, run `.\.venv\Scripts\python.exe -m pip install -r requirements-analysis.txt` on Windows or use `./.venv/bin/python` on Linux or macOS. Select the virtual environment as the notebook kernel in VS Code.
 
 ## Experiment design
 
@@ -42,9 +42,11 @@ Record clean and transformed top-1 accuracy, their difference in percentage poin
 | `train.py` | Train a model and select a checkpoint using validation data. |
 | `evaluate.py` | Measure top-1 accuracy, accuracy drop, and clean/transformed prediction agreement. |
 | `run_experiments.py` | Run the core comparisons across training conditions and seeds. |
+| `plot_results.py` | Plot saved metrics into the report figures (`robustness_curves`, `per_digit_rotation`). |
 | `experiments/` | Run the angle sweep, grid-preserving and interpolated rotation comparisons, and augmentation-range checks. |
 | `tests/` | Check convolution, boundary behaviour, pooling, transforms, and reproducibility. |
+| `docs/` | Write-ups on the transforms, MNIST/CNN setup, and translation checks. |
 | `results/` | Store per-run metrics and small report tables. |
 | `notebooks/figures.ipynb` | Summarise saved metrics and build report figures. |
 
-Keep datasets, checkpoints, and large generated outputs in the ignored `data/`, `checkpoints/`, and `outputs/` folders.
+Keep datasets and large generated outputs in the ignored `data/` and `outputs/` folders. Trained checkpoints are committed under `checkpoints/` for reproducibility.
